@@ -1,0 +1,22 @@
+{
+  "name": "binance-alpha-claimer",
+  "module": "main.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run src/main.ts",
+    "format": "prettier --write \"**/*.{js,jsx,ts,tsx}\""
+  },
+  "devDependencies": {
+    "@trivago/prettier-plugin-sort-imports": "^5.2.2",
+    "@types/bun": "^1.2.18",
+    "prettier": "^3.6.2"
+  },
+  "peerDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "axios": "^1.10.0",
+    "winston": "^3.17.0"
+  }
+}
