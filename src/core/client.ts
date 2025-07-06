@@ -1,18 +1,18 @@
 import axios, { type AxiosInstance } from 'axios';
+import { HEADERS } from 'data/account';
 import { CLAIM_SETTINGS, SELL_SETTINGS } from 'data/settings';
 
 import { logger } from '@/lib/logger';
-import type { AccountHeaders } from '@/types/account';
 import type { ClaimResponse, QuoteResponse, SwapResponse } from '@/types/api';
 
 export class Client {
 	private axiosInstance: AxiosInstance;
 
-	public constructor(headers: AccountHeaders) {
+	public constructor() {
 		this.axiosInstance = axios.create({
 			baseURL: 'https://www.binance.com/bapi/defi/v1/private/wallet-direct',
 			timeout: 5000,
-			headers,
+			headers: HEADERS,
 		});
 	}
 
@@ -32,9 +32,8 @@ export class Client {
 			resp.data.code !== '000000' ||
 			!resp.data.data ||
 			!resp.data.success
-		) {
+		)
 			throw new Error(resp.data.message + ' ' + resp.data.messageDetail);
-		}
 
 		return resp.data.data;
 	}
@@ -65,9 +64,8 @@ export class Client {
 			!resp.data.data ||
 			!resp.data.success ||
 			resp.data.data.isMinReceiveTooLow
-		) {
+		)
 			throw new Error(resp.data.message + ' ' + resp.data.messageDetail);
-		}
 
 		return resp.data.data;
 	}
@@ -96,9 +94,8 @@ export class Client {
 			resp.data.code !== '000000' ||
 			!resp.data.data ||
 			!resp.data.success
-		) {
+		)
 			throw new Error(resp.data.message + ' ' + resp.data.messageDetail);
-		}
 
 		return resp.data.data;
 	}

@@ -1,4 +1,3 @@
-import { HEADERS } from 'data/account';
 import { CLAIM_SETTINGS, SETTINGS } from 'data/settings';
 
 import { Client } from '@/core/client';
@@ -7,7 +6,7 @@ import { retry, sleep } from '@/lib/utils';
 
 async function main() {
 	logger.info('Starting...');
-	const client = new Client(HEADERS);
+	const client = new Client();
 
 	if (SETTINGS.needClaim) {
 		const start = CLAIM_SETTINGS.startDate - Date.now();
