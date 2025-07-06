@@ -6,6 +6,57 @@ interface BinanceResponse<T> {
 	success: boolean;
 }
 
+export type ConfigResponse = BinanceResponse<{
+	configs: {
+		configId: string;
+		configName: string;
+		configDescription: string;
+		configSequence: number;
+		pointsThreshold: number;
+		deductPoints: number;
+		binanceChainId: string;
+		chainIconUrl: string;
+		contractAddress: string;
+		tokenSymbol: string;
+		tokenLogo: string;
+		alphaId: string;
+		airdropAmount: number;
+		displayStartTime: number;
+		claimStartTime: number;
+		claimEndTime: number;
+		twoStageFlag: boolean;
+		stageMinutes: number;
+		secondPointsThreshold: number;
+		claimedRatio: string;
+		status: string;
+		claimInfo: {
+			canClaim: boolean;
+			claimLocation: string;
+			address: string;
+			isEligible: boolean;
+			isSecondEligible: boolean;
+			isClaimed: boolean;
+			claimStatus: string;
+			isClaimedInFirstStage: boolean;
+			isClaimedInSecondStage: boolean;
+		};
+		claimPreCheckInfo: {
+			beforeDisplayMinutes: number;
+			isDisplayPreCheck: boolean;
+			isUserPreCheckPass: boolean;
+		};
+	}[];
+	pageInfo: {
+		curPage: number;
+		total: number;
+	};
+	userInfo: {
+		isRiskHit: boolean;
+		isCompliancePass: boolean;
+		hasWeb3Wallet: object;
+	};
+}>;
+
 export type ClaimResponse = BinanceResponse<{
 	configId: string;
 	claimStatus: object;

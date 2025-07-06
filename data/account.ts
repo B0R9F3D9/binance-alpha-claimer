@@ -14,9 +14,9 @@ export const HEADERS: AccountHeaders = {
 	'sec-ch-ua': '',
 	'sec-ch-ua-mobile': '',
 	'sec-ch-ua-platform': '',
-	'sec-fetch-dest': 'empty',
-	'sec-fetch-mode': 'cors',
-	'sec-fetch-site': 'same-origin',
+	'sec-fetch-dest': '',
+	'sec-fetch-mode': '',
+	'sec-fetch-site': '',
 	'user-agent': '',
 	cookie: '',
 };

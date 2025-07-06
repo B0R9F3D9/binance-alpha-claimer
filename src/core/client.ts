@@ -1,26 +1,54 @@
 import axios, { type AxiosInstance } from 'axios';
 import { HEADERS } from 'data/account';
-import { CLAIM_SETTINGS, SELL_SETTINGS } from 'data/settings';
+import { SETTINGS } from 'data/settings';
 
 import { logger } from '@/lib/logger';
-import type { ClaimResponse, QuoteResponse, SwapResponse } from '@/types/api';
+import type {
+	ClaimResponse,
+	ConfigResponse,
+	QuoteResponse,
+	SwapResponse,
+} from '@/types/api';
 
 export class Client {
 	private axiosInstance: AxiosInstance;
 
 	public constructor() {
 		this.axiosInstance = axios.create({
-			baseURL: 'https://www.binance.com/bapi/defi/v1/private/wallet-direct',
+			baseURL: 'https://www.binance.com/bapi/defi/v1',
 			timeout: 5000,
 			headers: HEADERS,
 		});
 	}
 
-	async claim() {
-		const resp = await this.axiosInstance.post<ClaimResponse>(
-			'/buw/growth/claim-alpha-airdrop',
+	async getConfig() {
+		const resp = await this.axiosInstance.post<ConfigResponse>(
+			'/friendly/wallet-direct/buw/growth/query-alpha-airdrop',
 			{
-				configId: CLAIM_SETTINGS.configId,
+				page: 1,
+				rows: 6,
+			},
+		);
+
+		logger.debug('Get config request:', JSON.stringify(resp.config));
+		logger.debug('Get config response:', JSON.stringify(resp.data));
+
+		if (
+			resp.status !== 200 ||
+			resp.data.code !== '000000' ||
+			!resp.data.data ||
+			!resp.data.success
+		)
+			throw new Error(resp.data.message + ' ' + resp.data.messageDetail);
+
+		return resp.data.data.configs[0];
+	}
+
+	async claim(configId: string) {
+		const resp = await this.axiosInstance.post<ClaimResponse>(
+			'/private/wallet-direct/buw/growth/claim-alpha-airdrop',
+			{
+				configId,
 			},
 		);
 
@@ -38,20 +66,22 @@ export class Client {
 		return resp.data.data;
 	}
 
-	async getQuote() {
+	async getQuote(
+		config: NonNullable<ConfigResponse['data']>['configs'][number],
+	) {
 		const resp = await this.axiosInstance.post<QuoteResponse>(
-			'/swap/cex/get-quote',
+			'/private/wallet-direct/swap/cex/get-quote',
 			{
-				fromToken: SELL_SETTINGS.fromToken.symbol,
-				fromContractAddress: SELL_SETTINGS.fromToken.contractAddress,
-				fromBinanceChainId: SELL_SETTINGS.chainId,
-				fromCoinAmount: SELL_SETTINGS.fromToken.amount,
-				toToken: SELL_SETTINGS.toToken.symbol,
-				toContractAddress: SELL_SETTINGS.toToken.contractAddress,
-				toBinanceChainId: SELL_SETTINGS.chainId,
+				fromToken: config.tokenSymbol,
+				fromContractAddress: config.contractAddress,
+				fromBinanceChainId: config.binanceChainId,
+				fromCoinAmount: config.airdropAmount.toString(),
+				toToken: 'USDT',
+				toContractAddress: '',
+				toBinanceChainId: config.binanceChainId,
 				priorityMode: 'priorityOnCustom',
 				customNetworkFeeMode: 'priorityOnSuccess',
-				customSlippage: SELL_SETTINGS.slippage,
+				customSlippage: `0.${SETTINGS.slippage}`,
 			},
 		);
 
@@ -70,19 +100,22 @@ export class Client {
 		return resp.data.data;
 	}
 
-	async sell(quote: QuoteResponse['data']) {
+	async sell(
+		config: NonNullable<ConfigResponse['data']>['configs'][number],
+		quote: QuoteResponse['data'],
+	) {
 		const resp = await this.axiosInstance.post<SwapResponse>(
-			'/swap/cex/sell/pre/payment',
+			'/private/wallet-direct/swap/cex/sell/pre/payment',
 			{
 				extra: quote!.extra,
-				fromBinanceChainId: SELL_SETTINGS.chainId,
-				fromCoinAmount: SELL_SETTINGS.fromToken.amount,
-				fromContractAddress: SELL_SETTINGS.fromToken.contractAddress,
-				fromToken: SELL_SETTINGS.fromToken.symbol,
+				fromBinanceChainId: config.binanceChainId,
+				fromCoinAmount: config.airdropAmount.toString(),
+				fromContractAddress: config.contractAddress,
+				fromToken: config.tokenSymbol,
 				priorityMode: 'priorityOnCustom',
-				toBinanceChainId: SELL_SETTINGS.chainId,
+				toBinanceChainId: config.binanceChainId,
 				toCoinAmount: quote!.toCoinAmount,
-				toToken: SELL_SETTINGS.toToken.symbol,
+				toToken: 'USDT',
 			},
 		);
 

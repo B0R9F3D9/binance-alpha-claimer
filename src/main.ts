@@ -1,26 +1,49 @@
-import { CLAIM_SETTINGS, SETTINGS } from 'data/settings';
+import { SETTINGS } from 'data/settings';
 
 import { Client } from '@/core/client';
 import { logger } from '@/lib/logger';
 import { retry, sleep } from '@/lib/utils';
 
 async function main() {
-	logger.info('Starting...');
 	const client = new Client();
 
-	if (SETTINGS.needClaim) {
-		const start = CLAIM_SETTINGS.startDate - Date.now();
-		if (start > 0) {
-			logger.info(`Waiting for claim start date: ${start / 1000} seconds`);
-			await sleep(start);
-		}
+	if (Date.now() < SETTINGS.startDate)
+		logger.info(
+			`Starting in ${(SETTINGS.startDate - Date.now()) / 1000} seconds...`,
+		);
+	else logger.info('Starting...');
 
-		await retry(() => client.claim(), 'Claim');
+	while (Date.now() < SETTINGS.startDate) {
+		const remaining = (SETTINGS.startDate - Date.now()) / 1000;
+		process.stdout.write(
+			`\rWaiting for start: ${remaining.toFixed(2)} seconds... `,
+		);
+		await sleep(50);
+	}
+	process.stdout.write('\r\x1B[2K');
+
+	logger.info('Getting config...');
+	const config = await retry(() => client.getConfig(), 'Get config');
+	logger.info(`Successfully got config for ${config.tokenSymbol}`);
+
+	if (SETTINGS.needClaim) {
+		logger.info(`Claiming ${config.airdropAmount} $${config.tokenSymbol}...`);
+		await retry(() => client.claim(config.configId), 'Claim');
+		logger.info('Successfully claimed');
 	}
 
 	if (SETTINGS.needSwap) {
-		const quote = await retry(() => client.getQuote(), 'Get quote');
-		await retry(() => client.sell(quote), 'Sell');
+		await retry(async () => {
+			logger.info('Getting quote...');
+			const quote = await client.getQuote(config);
+			logger.info('Successfully got quote');
+
+			logger.info(`Selling for ${quote.toCoinAmount} $USDT...`);
+			logger.debug(`Slippage: ${SETTINGS.slippage}%`);
+			logger.debug(`Min receive: ${quote.minReceivedAmount} $USDT`);
+			await client.sell(config, quote);
+			logger.info('Successfully sold');
+		}, 'Get quote and sell');
 	}
 }
 
