@@ -24,8 +24,9 @@ export async function retry<T>(
 	try {
 		return await task();
 	} catch (error) {
+		const remaining = SETTINGS.retryAttempts - attempts + 1;
 		logger.error(
-			`${name} error (${attempts}/${SETTINGS.retryAttempts}): ${error}`,
+			`${name} error (${remaining}/${SETTINGS.retryAttempts}): ${error}`,
 		);
 		if (attempts <= 1) throw error;
 		await sleep(delay);

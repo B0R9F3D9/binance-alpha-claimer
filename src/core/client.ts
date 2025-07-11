@@ -102,19 +102,19 @@ export class Client {
 
 	async sell(
 		config: NonNullable<ConfigResponse['data']>['configs'][number],
-		quote: QuoteResponse['data'],
+		quote: NonNullable<QuoteResponse['data']>,
 	) {
 		const resp = await this.axiosInstance.post<SwapResponse>(
 			'/private/wallet-direct/swap/cex/sell/pre/payment',
 			{
-				extra: quote!.extra,
+				extra: quote.extra,
 				fromBinanceChainId: config.binanceChainId,
 				fromCoinAmount: config.airdropAmount.toString(),
 				fromContractAddress: config.contractAddress,
 				fromToken: config.tokenSymbol,
 				priorityMode: 'priorityOnCustom',
 				toBinanceChainId: config.binanceChainId,
-				toCoinAmount: quote!.toCoinAmount,
+				toCoinAmount: quote.toCoinAmount,
 				toToken: 'USDT',
 			},
 		);

@@ -1,4 +1,4 @@
-import { SETTINGS } from 'data/settings';
+import { CONFIG, SETTINGS } from 'data/settings';
 
 import { Client } from '@/core/client';
 import { logger } from '@/lib/logger';
@@ -18,13 +18,19 @@ async function main() {
 		process.stdout.write(
 			`\rWaiting for start: ${remaining.toFixed(2)} seconds... `,
 		);
-		await sleep(50);
+		await sleep(10);
 	}
 	process.stdout.write('\r\x1B[2K');
 
-	logger.info('Getting config...');
-	const config = await retry(() => client.getConfig(), 'Get config');
-	logger.info(`Successfully got config for ${config.tokenSymbol}`);
+	let config;
+	if (SETTINGS.haveConfig) {
+		config = CONFIG;
+		logger.debug(`Using existing config: ${config}`);
+	} else {
+		logger.info('Getting config...');
+		config = await retry(() => client.getConfig(), 'Get config');
+		logger.info(`Successfully got config for $${config.tokenSymbol}`);
+	}
 
 	if (SETTINGS.needClaim) {
 		logger.info(`Claiming ${config.airdropAmount} $${config.tokenSymbol}...`);
