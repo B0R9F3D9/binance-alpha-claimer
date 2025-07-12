@@ -1,6 +1,8 @@
 import axios, { type AxiosInstance } from 'axios';
-import { HEADERS } from 'data/account';
+import { HEADERS, PROXY } from 'data/account';
 import { SETTINGS } from 'data/settings';
+import { HttpsProxyAgent } from 'https-proxy-agent';
+import { SocksProxyAgent } from 'socks-proxy-agent';
 
 import { logger } from '@/lib/logger';
 import type {
@@ -14,10 +16,18 @@ export class Client {
 	private axiosInstance: AxiosInstance;
 
 	public constructor() {
+		const agent = PROXY
+			? PROXY.startsWith('socks')
+				? new SocksProxyAgent(PROXY)
+				: new HttpsProxyAgent(PROXY)
+			: null;
+
 		this.axiosInstance = axios.create({
 			baseURL: 'https://www.binance.com/bapi/defi/v1',
 			timeout: 5000,
 			headers: HEADERS,
+			httpAgent: agent,
+			httpsAgent: agent,
 		});
 	}
 

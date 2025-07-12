@@ -1,5 +1,7 @@
 import type { AccountHeaders } from '@/types/account';
 
+export const PROXY: string = 'protocol://username:password@host:port';
+
 export const HEADERS: AccountHeaders = {
 	accept: '*/*',
 	'accept-language': '',
