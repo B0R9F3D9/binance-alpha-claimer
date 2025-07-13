@@ -25,7 +25,7 @@ async function main() {
 	let config;
 	if (SETTINGS.haveConfig) {
 		config = CONFIG;
-		logger.debug(`Using existing config: ${config}`);
+		logger.debug(`Using existing config: ${JSON.stringify(config)}`);
 	} else {
 		logger.info('Getting config...');
 		config = await retry(() => client.getConfig(), 'Get config');
