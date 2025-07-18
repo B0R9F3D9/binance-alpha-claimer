@@ -13,12 +13,13 @@ async function main() {
 		);
 	else logger.info('Starting...');
 
-	while (Date.now() < SETTINGS.startDate) {
-		const remaining = (SETTINGS.startDate - Date.now()) / 1000;
+	while (true) {
+		const remaining = SETTINGS.startDate - Date.now();
+		if (remaining <= 1) break;
 		process.stdout.write(
-			`\rWaiting for start: ${remaining.toFixed(2)} seconds... `,
+			`\rWaiting for start: ${remaining / 1000} seconds... `,
 		);
-		await sleep(10);
+		await new Promise(resolve => setImmediate(resolve));
 	}
 	process.stdout.write('\r\x1B[2K');
 
