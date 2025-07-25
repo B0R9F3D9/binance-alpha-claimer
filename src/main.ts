@@ -2,7 +2,7 @@ import { CONFIG, SETTINGS } from 'data/settings';
 
 import { Client } from '@/core/client';
 import { logger } from '@/lib/logger';
-import { retry, sleep } from '@/lib/utils';
+import { retry } from '@/lib/utils';
 
 async function main() {
 	const client = new Client();

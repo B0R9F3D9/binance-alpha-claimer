@@ -23,8 +23,8 @@ export class Client {
 			: null;
 
 		this.axiosInstance = axios.create({
-			baseURL: 'https://www.binance.com/bapi/defi/v1',
-			timeout: 5000,
+			baseURL: 'https://www.binance.com/bapi/defi/',
+			timeout: 1000,
 			headers: HEADERS,
 			httpAgent: agent,
 			httpsAgent: agent,
@@ -33,7 +33,7 @@ export class Client {
 
 	async getConfig() {
 		const resp = await this.axiosInstance.post<ConfigResponse>(
-			'/friendly/wallet-direct/buw/growth/query-alpha-airdrop',
+			'/v1/friendly/wallet-direct/buw/growth/query-alpha-airdrop',
 			{
 				page: 1,
 				rows: 6,
@@ -56,7 +56,7 @@ export class Client {
 
 	async claim(configId: string) {
 		const resp = await this.axiosInstance.post<ClaimResponse>(
-			'/private/wallet-direct/buw/growth/claim-alpha-airdrop',
+			'/v2/private/wallet-direct/buw/growth/claim-alpha-airdrop',
 			{
 				configId,
 			},
@@ -80,7 +80,7 @@ export class Client {
 		config: NonNullable<ConfigResponse['data']>['configs'][number],
 	) {
 		const resp = await this.axiosInstance.post<QuoteResponse>(
-			'/private/wallet-direct/swap/cex/get-quote',
+			'/v2/private/wallet-direct/swap/cex/get-quote',
 			{
 				fromToken: config.tokenSymbol,
 				fromContractAddress: config.contractAddress,
@@ -115,7 +115,7 @@ export class Client {
 		quote: NonNullable<QuoteResponse['data']>,
 	) {
 		const resp = await this.axiosInstance.post<SwapResponse>(
-			'/private/wallet-direct/swap/cex/sell/pre/payment',
+			'/v2/private/wallet-direct/swap/cex/sell/pre/payment',
 			{
 				extra: quote.extra,
 				fromBinanceChainId: config.binanceChainId,
