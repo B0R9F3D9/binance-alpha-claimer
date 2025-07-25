@@ -80,7 +80,7 @@ export class Client {
 		config: NonNullable<ConfigResponse['data']>['configs'][number],
 	) {
 		const resp = await this.axiosInstance.post<QuoteResponse>(
-			'/v2/private/wallet-direct/swap/cex/get-quote',
+			'/v1/private/wallet-direct/swap/cex/get-quote',
 			{
 				fromToken: config.tokenSymbol,
 				fromContractAddress: config.contractAddress,
